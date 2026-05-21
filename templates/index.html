@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PredictStream | Student Performance AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="main-wrapper">
+        <!-- Left Side: Welcome Section -->
+        <div class="welcome-section">
+            <div class="welcome-content">
+                <img src="{{ url_for('static', filename='welcome.png') }}" alt="Student Portal" class="welcome-img">
+                <h1>Welcome To Student Performance Prediction</h1>
+                <p>Advanced AI-driven analysis to predict academic outcomes and optimize student success.</p>
+            </div>
+        </div>
+        <!-- Right Side: Form Container -->
+        <div class="container">
+            <!-- Stage 1: School Setup -->
+            <div id="setupStage" class="glass-card">
+                <h1>Setup Page </h1>
+                <p class="subtitle">Configure your grading system and attendance rules.</p>
+                <div class="form-group">
+                    <label>Minimum Required Attendance (%)</label>
+                    <input type="number" id="minAttendance" value="80" min="0" max="100" oninput="validateSetup()">
+                    <div id="minAttendanceError" class="error-msg"
+                        style="display: none; color: #ff4d4d; font-size: 0.75rem; margin-top: 5px;"></div>
+                </div>
+                <div class="form-group">
+                    <label>Total Number of Classes</label>
+                    <input type="number" id="totalClasses" value="50" min="1" oninput="validateSetup()">
+                    <div id="totalClassesError" class="error-msg"
+                        style="display: none; color: #ff4d4d; font-size: 0.75rem; margin-top: 5px;"></div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Max Quiz Score</label>
+                        <input type="number" id="maxQuiz" value="100" min="0" oninput="validateSetup()">
+                        <div id="maxQuizError" class="error-msg"
+                            style="display: none; color: #ff4d4d; font-size: 0.75rem; margin-top: 5px;"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Max Assignment Score</label>
+                        <input type="number" id="maxAssignment" value="100" min="0" oninput="validateSetup()">
+                        <div id="maxAssignmentError" class="error-msg"
+                            style="display: none; color: #ff4d4d; font-size: 0.75rem; margin-top: 5px;"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Max Mid Exam Score</label>
+                    <input type="number" id="maxMid" value="100" min="0" oninput="validateSetup()">
+                    <div id="maxMidError" class="error-msg"
+                        style="display: none; color: #ff4d4d; font-size: 0.75rem; margin-top: 5px;"></div>
+                </div>
+                <button id="setupContinueBtn" class="btn btn-primary" onclick="goToPrediction()">
+                    Continue To Student Data
+                </button>
+            </div>
+            <!-- Stage 2: Prediction -->
+            <div id="predictStage" class="glass-card" style="display: none;">
+                <a href="#" class="back-link" onclick="goToSetup()">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7">
+                        </path>
+                    </svg>
+                </a>
+                <h1>Predict Performance</h1>
+                <p class="subtitle">Enter student details for final score estimation.</p>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select id="gender">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" id="age" value="18" min="1" oninput="validateAll()">
+
+                        <div id="ageError" class="error-msg"
+                            style="display: none; color: #ff4d4d; font-size: 0.75rem; margin-top: 5px;"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Classes Attended</label>
+                    <input type="number" id="classesAttended" placeholder="0" min="0" oninput="updateAttendanceBadge()">
+                    <div id="attendanceBadge" class="badge-success" style="display: none;">Calculated Attendance: 0%
+                    </div>
+                    <div id="attendanceError" class="error-msg"
+                        style="display: none; color: #ff4d4d; font-size: 0.75rem; margin-top: 5px;"></div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Quiz Score</label>
+                        <input type="number" id="quizScore" placeholder="0" min="0" oninput="validateAll()">
+                        <div id="quizError" class="error-msg"
+                            style="display: none; color: #ff4d4d; font-size: 0.75rem; margin-top: 5px;"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Assignment Score</label>
+                        <input type="number" id="assignmentScore" placeholder="0" min="0" oninput="validateAll()">
+                        <div id="assignmentError" class="error-msg"
+                            style="display: none; color: #ff4d4d; font-size: 0.75rem; margin-top: 5px;"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Mid Exam Score</label>
+                    <input type="number" id="midScore" placeholder="0" min="0" oninput="validateAll()">
+                    <div id="midError" class="error-msg"
+                        style="display: none; color: #ff4d4d; font-size: 0.75rem; margin-top: 5px;"></div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Internet Access</label>
+                        <select id="internet">
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Family Income</label>
+                        <select id="familyIncome">
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Study Hours (per day)</label>
+                        <input type="number" id="studyHours" placeholder="0" min="0" max="24" step="0.1" value="2" oninput="validateAll()">
+                        <div id="studyHoursError" class="error-msg"
+                            style="display: none; color: #ff4d4d; font-size: 0.75rem; margin-top: 5px;"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Sleep Hours (Per day)</label>
+                        <input type="number" id="sleepHours" placeholder="0" min="0" max="24" step="0.1" value="7" oninput="validateAll()">
+                        <div id="sleepHoursError" class="error-msg"
+                            style="display: none; color: #ff4d4d; font-size: 0.75rem; margin-top: 5px;"></div>
+                    </div>
+                </div>
+                <button id="predictBtn" class="btn btn-primary" onclick="predict()">
+                    Predict Final Score
+                    <svg id="predictIcon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    <div id="predictLoader" class="loader" style="display: none;"></div>
+                </button>
+                <div id="resultCard" class="result-card" style="display: none;">
+                    <div class="result-item">
+                        <span class="result-label">Final Score</span>
+                        <div id="predictedScore" class="score-display">0.0</div>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Result</span>
+                        <div id="performanceLevel" class="result-value">Pass</div>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label"></span>
+                        <p id="resultDescription" class="result-desc">Student performed well.</p>
+                    </div>
+                    <div id="matchStatus" class="badge-success"
+                        style="display: none; margin-top: 15px; font-size: 0.75rem;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>
